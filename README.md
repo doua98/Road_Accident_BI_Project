@@ -60,6 +60,7 @@ Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de dat
 | Docker | Conteneurisation et gestion des services |
 | Power BI | Création des tableaux de bord interactifs |
 | Git / GitHub | Gestion des versions et partage du projet |
+| Jupyter Notebook | analyse exploratoire des données (EDA).
 
 ## 5. Architecture du projet
 
@@ -142,6 +143,8 @@ Road_Accidents_BI_Project/
 ├── src/                           # Scripts Python ETL et qualité
 │   └── quality/
 │       └── validate_data.py
+├──notebooks/
+│     └── Road_Accidents_Analysis.ipynb  # Analyse exploratoire des données (EDA)
 │
 ├── .env                           # Variables d'environnement (non publié)
 ├── .gitignore                     # Fichiers exclus de Git

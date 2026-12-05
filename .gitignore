@@ -32,3 +32,6 @@ data/**/*.parquet
 Thumbs.db
 
 dbt/config/.user.yml
+
+# Jupyter Notebook temporary files
+.ipynb_checkpoints/
