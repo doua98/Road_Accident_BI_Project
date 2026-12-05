@@ -4,9 +4,11 @@
 
 **Titre :** Conception et réalisation d’une solution de Business Intelligence pour l’analyse des accidents de la route, l’identification des zones accidentogènes et l’aide à la prévention.
 
-Ce projet consiste à concevoir et réaliser une solution de Business Intelligence permettant d'exploiter les données relatives aux accidents de la route. Il vise à transformer les données brutes en informations pertinentes afin de faciliter l'analyse des accidents, l'étude de leur gravité et l'identification des facteurs associés, dans le but de contribuer à la prévention routière.
+Ce projet consiste à concevoir et à réaliser une solution de Business Intelligence permettant d'exploiter les données relatives aux accidents de la route. Il vise à transformer les données brutes en informations pertinentes afin de faciliter l'analyse des accidents, l'étude de leur gravité et l'identification des facteurs associés, dans le but de contribuer à la prévention routière.
 
-La solution repose sur une architecture de données organisée en trois couches : **Bronze, Silver et Gold**, ainsi que sur un pipeline ETL orchestré avec Apache Airflow. Les données sont transformées et stockées dans PostgreSQL, puis exploitées à travers des tableaux de bord interactifs développés avec Power BI.
+La solution repose sur une architecture de données organisée en trois couches : **Bronze, Silver et Gold**. Elle intègre un pipeline ETL orchestré avec Apache Airflow, des transformations analytiques réalisées avec dbt, des contrôles de qualité avec Great Expectations et un entrepôt de données PostgreSQL.
+
+Les résultats sont exploités à travers des tableaux de bord interactifs développés avec Power BI.
 
 ## 2. Objectifs du projet
 
@@ -29,7 +31,7 @@ Le projet utilise le jeu de données **Road Traffic Accidents (RTA Dataset)** di
 
 **Lien :** https://www.kaggle.com/datasets/saurabhshahane/road-traffic-accidents
 
-Fichier principal : `RTA Dataset.csv`
+**Fichier principal :** `RTA Dataset.csv`
 
 Le dataset original contient 12 316 enregistrements et 32 colonnes.
 
@@ -46,7 +48,9 @@ Les données comprennent notamment :
 
 **Limites des données :**
 
-Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de date complète fiable pour chaque accident. Les analyses géographiques reposent donc sur les informations de localisation déclarées dans les données. Les résultats représentent des fréquences observées et ne permettent pas, à eux seuls, de mesurer le risque réel d'accident ou d'établir des relations de causalité.
+Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de date complète fiable pour chaque accident. Les analyses géographiques reposent donc sur les informations de localisation déclarées dans les données.
+
+Les résultats représentent des fréquences observées et ne permettent pas, à eux seuls, de mesurer le risque réel d'accident ou d'établir des relations de causalité.
 
 ## 4. Technologies utilisées
 
@@ -58,9 +62,11 @@ Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de dat
 | dbt | Transformation et modélisation des données |
 | Great Expectations | Validation de la qualité des données |
 | Docker | Conteneurisation et gestion des services |
+| FastAPI | Mise à disposition d'une API interne pour déclencher les traitements dbt |
 | Power BI | Création des tableaux de bord interactifs |
 | Git / GitHub | Gestion des versions et partage du projet |
-| Jupyter Notebook | analyse exploratoire des données (EDA).
+| GitHub Actions | Automatisation des vérifications du code |
+| Jupyter Notebook | Analyse exploratoire des données (EDA) |
 
 ## 5. Architecture du projet
 
@@ -76,11 +82,20 @@ Le schéma suivant présente l'architecture globale de la solution, depuis les d
 
 Cette couche permet de conserver les données brutes importées depuis le fichier CSV original, avant leur transformation.
 
+Elle représente la source initiale utilisée par les traitements ETL.
+
 ### 5.3. Couche Silver
 
-Cette couche contient les données nettoyées et préparées. Les traitements comprennent notamment la standardisation, le nettoyage et la préparation des données pour les transformations analytiques.
+Cette couche contient les données nettoyées et préparées.
 
-Python, dbt et les contrôles de qualité contribuent à cette étape.
+Les traitements comprennent notamment :
+
+- Le nettoyage des valeurs.
+- La standardisation des données.
+- La préparation des informations pour les transformations analytiques.
+- Le chargement des données dans PostgreSQL.
+
+Python est utilisé pour les opérations de préparation et de chargement.
 
 ### 5.4. Couche Gold
 
@@ -94,9 +109,13 @@ Elle contient une table de faits et quatre tables de dimensions :
 - `dim_time_conditions` : informations temporelles et conditions associées.
 - `dim_vehicle` : caractéristiques des véhicules.
 
+Les modèles dbt construisent les tables analytiques dans leurs schémas de destination. Un traitement de publication intègre ensuite les résultats dans l'entrepôt Gold utilisé par Power BI, tout en préservant les identifiants des dimensions existantes.
+
 ### 5.5. Schéma en étoile
 
-Le modèle décisionnel de la couche Gold repose sur un schéma en étoile. La table de faits `fact_accidents` est associée aux quatre dimensions permettant d'analyser les accidents selon leur localisation, les caractéristiques routières, les conditions temporelles et les véhicules.
+Le modèle décisionnel de la couche Gold repose sur un schéma en étoile.
+
+La table de faits `fact_accidents` est associée aux quatre dimensions permettant d'analyser les accidents selon leur localisation, les caractéristiques routières, les conditions temporelles et les véhicules.
 
 ![Schéma en étoile](assets/diagrams/Shema_etoile.png)
 
@@ -104,26 +123,37 @@ Le modèle décisionnel de la couche Gold repose sur un schéma en étoile. La t
 
 Apache Airflow orchestre les différentes étapes du pipeline ETL.
 
+Une API interne développée avec FastAPI permet à Airflow de déclencher les commandes dbt de manière authentifiée.
+
 Power BI se connecte à la couche Gold de PostgreSQL afin d'exploiter les données et de présenter les indicateurs sous forme de tableaux de bord interactifs.
 
 ## 6. Fonctionnement du pipeline ETL
 
-Le pipeline est orchestré avec Apache Airflow et comprend les principales étapes suivantes :
+Le pipeline est orchestré avec Apache Airflow à travers un DAG composé de sept tâches exécutées dans l'ordre suivant :
 
-1. **Extraction :** récupération des données sources.
-2. **Nettoyage :** préparation et standardisation des données.
-3. **Chargement Silver :** chargement des données préparées.
-4. **Transformation Gold :** reconstruction des tables analytiques avec dbt.
-5. **Validation :** vérification de la cohérence des données produites.
+1. **extract_data :** récupération des données sources.
+2. **clean_data :** nettoyage et préparation des données.
+3. **load_silver :** chargement des données préparées dans la couche Silver.
+4. **run_dbt :** déclenchement de l'exécution des modèles et des tests dbt à travers l'API interne.
+5. **publish_dbt_gold :** publication des résultats dbt dans l'entrepôt Gold.
+6. **validate_gold :** vérification des volumes de données, de l'unicité des identifiants et des relations entre les tables.
+7. **great_expectations_validation :** exécution des contrôles finaux de qualité des données.
 
 Le DAG Airflow permet de suivre l'exécution des tâches et de vérifier leur état.
+
+L'intégration dbt est réalisée à travers un service Analytics interne. L'accès à l'API est protégé par un jeton d'authentification stocké dans les variables d'environnement.
 
 ## 7. Structure du projet
 
 ```text
 Road_Accidents_BI_Project/
 │
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # Workflow GitHub Actions
+│
 ├── airflow/                       # DAGs et configuration Airflow
+│
 ├── assets/
 │   ├── diagrams/                  # Schémas d'architecture et modèle décisionnel
 │   │   ├── Architecture.png
@@ -136,18 +166,27 @@ Road_Accidents_BI_Project/
 │       └── validation/
 │
 ├── data/                          # Données sources et données traitées
+│
 ├── dbt/                           # Projet dbt et modèles analytiques
+│
 ├── docs/                          # Documentation et rapport du projet
+│
+├── notebooks/
+│   └── Road_Accidents_Analysis.ipynb  # Analyse exploratoire des données
+│
 ├── powerbi/                       # Rapports et tableaux de bord Power BI
+│
 ├── sql/                           # Scripts SQL
+│   └── 03_publish_dbt_gold.sql    # Publication des résultats dbt dans Gold
+│
 ├── src/                           # Scripts Python ETL et qualité
+│   ├── analytics_api.py           # API interne pour l'exécution de dbt
 │   └── quality/
-│       └── validate_data.py
-├──notebooks/
-│     └── Road_Accidents_Analysis.ipynb  # Analyse exploratoire des données (EDA)
+│       └── validate_data.py       # Contrôles Great Expectations
 │
 ├── .env                           # Variables d'environnement (non publié)
 ├── .gitignore                     # Fichiers exclus de Git
+├── Dockerfile.analytics           # Image Docker du service Analytics
 ├── docker-compose.yml             # Configuration des services Docker
 ├── requirements.txt               # Dépendances Python
 └── README.md                      # Documentation principale
@@ -159,12 +198,12 @@ Road_Accidents_BI_Project/
 
 Installer les outils suivants :
 
-- Git
-- Docker Desktop avec Docker Compose
-- Power BI Desktop
-- Un éditeur de code, par exemple Visual Studio Code
+- Git.
+- Docker Desktop avec Docker Compose.
+- Power BI Desktop.
+- Un éditeur de code, par exemple Visual Studio Code.
 
-Python, PostgreSQL, Airflow et dbt sont utilisés dans l'environnement du projet. Les services et dépendances nécessaires sont gérés selon la configuration Docker du dépôt.
+Python, PostgreSQL, Apache Airflow et dbt sont utilisés dans l'environnement du projet. Les services et dépendances nécessaires sont gérés selon la configuration Docker du dépôt.
 
 ### 8.2. Cloner le dépôt
 
@@ -183,9 +222,13 @@ Exemple indicatif :
 POSTGRES_USER=your_user
 POSTGRES_PASSWORD=your_password
 POSTGRES_DB=your_database
+
+ANALYTICS_API_TOKEN=your_secure_random_token
 ```
 
 Les noms et valeurs doivent correspondre à ceux attendus par le fichier `docker-compose.yml`.
+
+Le jeton `ANALYTICS_API_TOKEN` doit être configuré pour le service Analytics et les services Airflow qui communiquent avec lui.
 
 **Important :** ne jamais publier le fichier `.env`, les mots de passe ou les autres informations confidentielles sur GitHub.
 
@@ -221,7 +264,7 @@ Ouvrir l'interface Airflow dans un navigateur :
 
 http://127.0.0.1:8080/home
 
-Depuis l'interface, consulter le DAG du projet et suivre l'exécution des différentes tâches.
+Depuis l'interface, consulter le DAG `road_accidents_pipeline` et suivre l'exécution des différentes tâches.
 
 ## 9. Exécution des transformations et validation
 
@@ -257,9 +300,25 @@ Le script effectue cinq contrôles de qualité portant notamment sur :
 - La présence de la gravité.
 - La validité des catégories de gravité.
 
-### 9.4. Vérifier les données dans PostgreSQL
+### 9.4. Exécuter le pipeline Airflow
+
+Le pipeline complet peut être déclenché depuis l'interface Airflow ou avec la commande suivante :
+
+```powershell
+docker compose exec airflow-scheduler airflow dags trigger road_accidents_pipeline
+```
+
+Airflow exécute les sept tâches dans l'ordre défini dans le DAG.
+
+### 9.5. Vérifier les données dans PostgreSQL
 
 Les tables de la couche Gold peuvent être consultées dans PostgreSQL afin de vérifier leur structure, leur contenu et leurs relations.
+
+Exemple de vérification du nombre d'enregistrements :
+
+```powershell
+docker compose exec postgres psql -U rta_user -d road_accidents_dw -c "SELECT (SELECT COUNT(*) FROM silver.accidents_clean) AS silver_count, (SELECT COUNT(*) FROM dbt_gold_gold.fact_accidents) AS dbt_count, (SELECT COUNT(*) FROM gold.fact_accidents) AS gold_count;"
+```
 
 ## 10. Tableaux de bord Power BI
 
@@ -307,18 +366,53 @@ Les principaux résultats obtenus lors de la validation du projet sont les suiva
 
 | Élément vérifié | Résultat |
 |---|---:|
-| Enregistrements dans la table de faits | 12 316 |
+| Enregistrements dans la couche Silver | 12 316 |
+| Enregistrements dans la table de faits dbt | 12 316 |
+| Enregistrements dans la table de faits Gold | 12 316 |
 | Identifiants d'accidents distincts | 12 316 |
 | Relations manquantes dans la table de faits | 0 |
 | Modèles dbt exécutés avec succès | 6 |
-| Tests dbt réussis | 20 |
+| Tests dbt réussis | 20/20 |
 | Contrôles Great Expectations réussis | 5/5 |
+| Tâches Airflow exécutées avec succès | 7/7 |
 
-Les résultats confirment le bon fonctionnement des transformations et des contrôles exécutés sur les données du projet.
+Le pipeline complet a été exécuté avec succès. Les sept tâches Airflow ont atteint l'état `success`.
+
+Les résultats confirment le bon fonctionnement des transformations, de la publication des données dans Gold et des contrôles exécutés sur les données du projet.
 
 Les zones inconnues ou mal renseignées sont conservées dans les limites de la qualité du dataset et doivent être prises en compte lors de l'interprétation des analyses.
 
-## 12. Captures d'écran et preuves de fonctionnement
+## 12. Automatisation et gestion des versions
+
+### 12.1. Git et GitHub
+
+Git est utilisé pour suivre les modifications du projet et GitHub permet de partager le code et la documentation.
+
+Le dépôt est disponible à l'adresse suivante :
+
+https://github.com/doua98/Road_Accident_BI_Project
+
+### 12.2. GitHub Actions
+
+Le projet intègre un workflow d'intégration continue situé dans :
+
+`.github/workflows/ci.yml`
+
+Ce workflow est déclenché lors :
+
+- D'un push sur la branche `main`.
+- De l'ouverture d'une Pull Request vers la branche `main`.
+
+Il effectue notamment les opérations suivantes :
+
+1. Récupération du dépôt.
+2. Configuration de Python 3.12.
+3. Installation des dépendances nécessaires aux vérifications.
+4. Vérification de la syntaxe des fichiers Python avec `compileall`.
+
+Cette automatisation permet de détecter certaines erreurs de syntaxe avant l'intégration des modifications dans le projet.
+
+### 12.3. Captures d'écran et preuves de fonctionnement
 
 Les preuves de réalisation sont disponibles dans le répertoire :
 
@@ -326,13 +420,14 @@ Les preuves de réalisation sont disponibles dans le répertoire :
 assets/screenshots/
 ```
 
-Il contient :
+Il contient notamment :
 
 - Les captures des tableaux de bord Power BI.
 - Les captures de l'exécution du DAG Airflow.
 - Les structures et résultats des tables PostgreSQL.
 - Les résultats des commandes dbt.
 - Les résultats des contrôles Great Expectations.
+- Les preuves de validation du projet.
 
 ## 13. Limites et perspectives d'amélioration
 
@@ -350,13 +445,17 @@ Les améliorations possibles comprennent :
 - Enrichir le dataset avec des sources externes.
 - Améliorer les analyses temporelles avec des dates complètes.
 - Ajouter de nouveaux indicateurs et fonctionnalités décisionnelles.
+- Enrichir les contrôles automatisés du workflow CI.
+- Développer de nouvelles fonctionnalités analytiques dans Power BI.
 
 ## 14. Conclusion
 
 Ce projet a permis de mettre en place une solution de Business Intelligence dédiée à l'analyse des accidents de la route.
 
-L'utilisation de Python, PostgreSQL, Apache Airflow, dbt, Great Expectations, Docker et Power BI permet de couvrir les principales étapes d'un processus décisionnel : collecte, préparation, transformation, validation, stockage et visualisation des données.
+L'utilisation de Python, PostgreSQL, Apache Airflow, dbt, Great Expectations, Docker, FastAPI, GitHub Actions et Power BI permet de couvrir les principales étapes d'un processus décisionnel : collecte, préparation, transformation, validation, stockage et visualisation des données.
 
 La solution fournit une base analytique structurée et des tableaux de bord interactifs permettant d'explorer les caractéristiques et la gravité des accidents, ainsi que les zones déclarées dans le dataset.
+
+L'automatisation du pipeline et les contrôles de qualité contribuent à assurer la cohérence des traitements et la fiabilité des résultats produits.
 
 Elle constitue ainsi un outil d'aide à l'analyse et à la réflexion sur la prévention routière.
