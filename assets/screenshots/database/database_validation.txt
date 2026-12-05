@@ -1,0 +1,5 @@
+﻿ total_accidents | unique_accidents | missing_relationships 
+-----------------+------------------+-----------------------
+           12316 |            12316 |                     0
+(1 row)
+

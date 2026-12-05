@@ -1,0 +1,38 @@
+﻿===== DIM_LOCATION =====
+            Table "dbt_gold_gold.dim_location"
+    Column     |  Type   | Collation | Nullable | Default 
+---------------+---------+-----------+----------+---------
+ location_id   | integer |           |          | 
+ accident_area | text    |           |          | 
+
+===== DIM_ROAD =====
+                   Table "dbt_gold_gold.dim_road"
+         Column          |  Type   | Collation | Nullable | Default 
+-------------------------+---------+-----------+----------+---------
+ road_id                 | integer |           |          | 
+ lanes_or_medians        | text    |           |          | 
+ road_alignment          | text    |           |          | 
+ junction_type           | text    |           |          | 
+ road_surface_type       | text    |           |          | 
+ road_surface_conditions | text    |           |          | 
+
+===== DIM_VEHICLE =====
+                 Table "dbt_gold_gold.dim_vehicle"
+         Column          |  Type   | Collation | Nullable | Default 
+-------------------------+---------+-----------+----------+---------
+ vehicle_id              | integer |           |          | 
+ vehicle_type            | text    |           |          | 
+ vehicle_movement        | text    |           |          | 
+ vehicle_driver_relation | text    |           |          | 
+ driving_experience      | text    |           |          | 
+
+===== DIM_TIME_CONDITIONS =====
+           Table "dbt_gold_gold.dim_time_conditions"
+       Column       |  Type   | Collation | Nullable | Default 
+--------------------+---------+-----------+----------+---------
+ time_id            | integer |           |          | 
+ accident_time      | text    |           |          | 
+ day_of_week        | text    |           |          | 
+ light_conditions   | text    |           |          | 
+ weather_conditions | text    |           |          | 
+
