@@ -63,19 +63,25 @@ Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de dat
 
 ## 5. Architecture du projet
 
-La solution adopte une architecture Medallion composée de trois couches.
+La solution adopte une architecture Medallion composée de trois couches : Bronze, Silver et Gold.
 
-### 5.1. Couche Bronze
+### 5.1. Architecture globale
+
+Le schéma suivant présente l'architecture globale de la solution, depuis les données sources jusqu'à leur exploitation dans Power BI.
+
+![Architecture globale du projet](assets/diagrams/Architecture.png)
+
+### 5.2. Couche Bronze
 
 Cette couche permet de conserver les données brutes importées depuis le fichier CSV original, avant leur transformation.
 
-### 5.2. Couche Silver
+### 5.3. Couche Silver
 
 Cette couche contient les données nettoyées et préparées. Les traitements comprennent notamment la standardisation, le nettoyage et la préparation des données pour les transformations analytiques.
 
 Python, dbt et les contrôles de qualité contribuent à cette étape.
 
-### 5.3. Couche Gold
+### 5.4. Couche Gold
 
 Cette couche représente l'entrepôt de données décisionnel dans PostgreSQL.
 
@@ -87,7 +93,13 @@ Elle contient une table de faits et quatre tables de dimensions :
 - `dim_time_conditions` : informations temporelles et conditions associées.
 - `dim_vehicle` : caractéristiques des véhicules.
 
-### 5.4. Orchestration et visualisation
+### 5.5. Schéma en étoile
+
+Le modèle décisionnel de la couche Gold repose sur un schéma en étoile. La table de faits `fact_accidents` est associée aux quatre dimensions permettant d'analyser les accidents selon leur localisation, les caractéristiques routières, les conditions temporelles et les véhicules.
+
+![Schéma en étoile](assets/diagrams/Shema_etoile.png)
+
+### 5.6. Orchestration et visualisation
 
 Apache Airflow orchestre les différentes étapes du pipeline ETL.
 
@@ -112,26 +124,30 @@ Road_Accidents_BI_Project/
 │
 ├── airflow/                       # DAGs et configuration Airflow
 ├── assets/
+│   ├── diagrams/                  # Schémas d'architecture et modèle décisionnel
+│   │   ├── Architecture.png
+│   │   └── Shema_etoile.png
+│   │
 │   └── screenshots/               # Captures d'écran et preuves du projet
 │       ├── airflow/
 │       ├── database/
 │       ├── powerbi/
 │       └── validation/
 │
-├── data/                           # Données sources et données traitées
-├── dbt/                            # Projet dbt et modèles analytiques
-├── docs/                           # Documentation et rapport du projet
-├── powerbi/                        # Rapports et tableaux de bord Power BI
-├── sql/                            # Scripts SQL
-├── src/                            # Scripts Python ETL et qualité
+├── data/                          # Données sources et données traitées
+├── dbt/                           # Projet dbt et modèles analytiques
+├── docs/                          # Documentation et rapport du projet
+├── powerbi/                       # Rapports et tableaux de bord Power BI
+├── sql/                           # Scripts SQL
+├── src/                           # Scripts Python ETL et qualité
 │   └── quality/
 │       └── validate_data.py
 │
-├── .env                            # Variables d'environnement (non publié)
-├── .gitignore                      # Fichiers exclus de Git
-├── docker-compose.yml              # Configuration des services Docker
-├── requirements.txt                # Dépendances Python
-└── README.md                       # Documentation principale
+├── .env                           # Variables d'environnement (non publié)
+├── .gitignore                     # Fichiers exclus de Git
+├── docker-compose.yml             # Configuration des services Docker
+├── requirements.txt               # Dépendances Python
+└── README.md                      # Documentation principale
 ```
 
 ## 8. Installation et configuration
