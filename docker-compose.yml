@@ -35,6 +35,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ANALYTICS_API_TOKEN: ${ANALYTICS_API_TOKEN}
+      ANALYTICS_API_URL: http://analytics:8000
     volumes: &airflow-volumes
       - ./airflow/dags:/opt/airflow/dags
       - ./src:/opt/airflow/src
@@ -65,8 +67,11 @@ services:
     environment: *airflow-env
     volumes: *airflow-volumes
     command: scheduler
-  
+
   analytics:
+    build:
+      context: .
+      dockerfile: Dockerfile.analytics
     image: road-accidents-analytics:latest
     container_name: road_accidents_analytics
     working_dir: /app
@@ -79,13 +84,14 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ANALYTICS_API_TOKEN: ${ANALYTICS_API_TOKEN}
     volumes:
       - ./dbt:/app/dbt
       - ./dbt/config:/root/.dbt
       - ./src:/app/src
       - ./data:/app/data
       - ./docs:/app/docs
-    command: ["sleep", "infinity"]
+    command: ["uvicorn", "src.analytics_api:app", "--host", "0.0.0.0", "--port", "8000"]
 
 volumes:
   postgres_data:
