@@ -4,9 +4,9 @@
 
 **Titre :** Conception et réalisation d’une solution de Business Intelligence pour l’analyse des accidents de la route, l’identification des zones accidentogènes et l’aide à la prévention.
 
-Ce projet consiste à concevoir et réaliser une solution de Business Intelligence (BI) permettant d'exploiter les données relatives aux accidents de la route. Il vise à transformer les données brutes en informations pertinentes afin de faciliter l'analyse des accidents, l'identification des zones accidentogènes et l'aide à la prise de décision en matière de prévention routière.
+Ce projet consiste à concevoir et réaliser une solution de Business Intelligence permettant d'exploiter les données relatives aux accidents de la route. Il vise à transformer les données brutes en informations pertinentes afin de faciliter l'analyse des accidents, l'étude de leur gravité et l'identification des facteurs associés, dans le but de contribuer à la prévention routière.
 
-La solution repose sur une architecture de traitement de données organisée en plusieurs couches : Bronze, Silver et Gold.
+La solution repose sur une architecture de données organisée en trois couches : **Bronze, Silver et Gold**, ainsi que sur un pipeline ETL orchestré avec Apache Airflow. Les données sont transformées et stockées dans PostgreSQL, puis exploitées à travers des tableaux de bord interactifs développés avec Power BI.
 
 ## 2. Objectifs du projet
 
@@ -16,181 +16,328 @@ Les principaux objectifs sont :
 - Nettoyer et transformer les données afin d'améliorer leur qualité.
 - Identifier les facteurs associés aux accidents.
 - Analyser la fréquence et la gravité des accidents.
-- Identifier les zones présentant une fréquence élevée d'accidents.
+- Étudier les zones déclarées présentant une fréquence élevée d'accidents.
 - Construire un entrepôt de données adapté à l'analyse décisionnelle.
+- Automatiser et orchestrer les traitements de données.
+- Contrôler la qualité et la cohérence des données.
 - Développer des tableaux de bord interactifs avec Power BI.
-- Faciliter la prise de décision et contribuer à la prévention routière.
+- Faciliter l'analyse et la prise de décision en matière de prévention routière.
 
 ## 3. Source des données
 
 Le projet utilise le jeu de données **Road Traffic Accidents (RTA Dataset)** disponible sur Kaggle.
 
-Lien : https://www.kaggle.com/datasets/saurabhshahane/road-traffic-accidents
+**Lien :** https://www.kaggle.com/datasets/saurabhshahane/road-traffic-accidents
 
-Le fichier principal utilisé est `RTA Dataset.csv`.
+Fichier principal : `RTA Dataset.csv`
 
-Les données contiennent notamment des informations sur :
-- L'heure et le jour de l'accident.
+Le dataset original contient 12 316 enregistrements et 32 colonnes.
+
+Les données comprennent notamment :
+
+- Le jour et l'heure de l'accident.
 - Les caractéristiques des conducteurs.
 - Les caractéristiques des véhicules.
-- Les conditions météorologiques et routières.
-- Le lieu ou la zone de l'accident.
+- Les conditions météorologiques.
+- L'état de la chaussée et les conditions routières.
+- Les informations relatives aux zones et aux intersections.
 - Le nombre de véhicules et de victimes.
-- Les causes et la gravité des accidents.
+- La gravité des accidents.
 
-**Limitation :** le jeu de données ne fournit pas de coordonnées géographiques précises ni de date complète pour chaque accident. Les analyses géographiques seront donc basées sur les zones déclarées dans le jeu de données.
+**Limites des données :**
+
+Le dataset ne fournit pas de coordonnées géographiques GPS précises ni de date complète fiable pour chaque accident. Les analyses géographiques reposent donc sur les informations de localisation déclarées dans les données. Les résultats représentent des fréquences observées et ne permettent pas, à eux seuls, de mesurer le risque réel d'accident ou d'établir des relations de causalité.
 
 ## 4. Technologies utilisées
 
 | Technologie | Utilisation |
 |---|---|
-| Python | Extraction, nettoyage et transformation des données |
+| Python | Extraction, nettoyage et préparation des données |
 | PostgreSQL | Stockage des données et entrepôt décisionnel |
-| Apache Airflow | Orchestration des traitements |
+| Apache Airflow | Orchestration du pipeline ETL |
 | dbt | Transformation et modélisation des données |
 | Great Expectations | Validation de la qualité des données |
-| Docker | Conteneurisation et gestion de l'environnement |
+| Docker | Conteneurisation et gestion des services |
 | Power BI | Création des tableaux de bord interactifs |
+| Git / GitHub | Gestion des versions et partage du projet |
 
 ## 5. Architecture du projet
 
-La solution adopte une architecture Medallion composée de trois couches :
+La solution adopte une architecture Medallion composée de trois couches.
 
-### Bronze
-Stockage des données brutes importées depuis le fichier CSV original.
+### 5.1. Couche Bronze
 
-### Silver
-Nettoyage, standardisation et validation des données avec Python, Great Expectations et dbt.
+Cette couche permet de conserver les données brutes importées depuis le fichier CSV original, avant leur transformation.
 
-### Gold
-Construction des tables analytiques, notamment les tables de faits et de dimensions, dans PostgreSQL.
+### 5.2. Couche Silver
 
-### Visualisation
-Connexion de Power BI à la couche Gold afin de créer des tableaux de bord décisionnels.
+Cette couche contient les données nettoyées et préparées. Les traitements comprennent notamment la standardisation, le nettoyage et la préparation des données pour les transformations analytiques.
 
-Apache Airflow assure l'orchestration des différentes étapes du pipeline.
+Python, dbt et les contrôles de qualité contribuent à cette étape.
 
-## 6. Structure du projet
+### 5.3. Couche Gold
+
+Cette couche représente l'entrepôt de données décisionnel dans PostgreSQL.
+
+Elle contient une table de faits et quatre tables de dimensions :
+
+- `fact_accidents` : informations analytiques relatives aux accidents.
+- `dim_location` : informations sur les zones.
+- `dim_road` : caractéristiques des routes et des intersections.
+- `dim_time_conditions` : informations temporelles et conditions associées.
+- `dim_vehicle` : caractéristiques des véhicules.
+
+### 5.4. Orchestration et visualisation
+
+Apache Airflow orchestre les différentes étapes du pipeline ETL.
+
+Power BI se connecte à la couche Gold de PostgreSQL afin d'exploiter les données et de présenter les indicateurs sous forme de tableaux de bord interactifs.
+
+## 6. Fonctionnement du pipeline ETL
+
+Le pipeline est orchestré avec Apache Airflow et comprend les principales étapes suivantes :
+
+1. **Extraction :** récupération des données sources.
+2. **Nettoyage :** préparation et standardisation des données.
+3. **Chargement Silver :** chargement des données préparées.
+4. **Transformation Gold :** reconstruction des tables analytiques avec dbt.
+5. **Validation :** vérification de la cohérence des données produites.
+
+Le DAG Airflow permet de suivre l'exécution des tâches et de vérifier leur état.
+
+## 7. Structure du projet
 
 ```text
 Road_Accidents_BI_Project/
 │
-├── data/                  # Jeux de données
-├── airflow/               # DAGs et configuration Airflow
-├── src/                   # Scripts Python ETL et validation
-├── dbt/                   # Modèles de transformation dbt
-├── sql/                   # Scripts SQL et schémas
-├── powerbi/               # Rapports et tableaux de bord
-├── docs/                  # Documentation
+├── airflow/                       # DAGs et configuration Airflow
+├── assets/
+│   └── screenshots/               # Captures d'écran et preuves du projet
+│       ├── airflow/
+│       ├── database/
+│       ├── powerbi/
+│       └── validation/
 │
-├── .env                   # Variables d'environnement
-├── .gitignore             # Fichiers exclus de Git
-├── docker-compose.yml     # Services Docker
-└── README.md              # Documentation du projet
+├── data/                           # Données sources et données traitées
+├── dbt/                            # Projet dbt et modèles analytiques
+├── docs/                           # Documentation et rapport du projet
+├── powerbi/                        # Rapports et tableaux de bord Power BI
+├── sql/                            # Scripts SQL
+├── src/                            # Scripts Python ETL et qualité
+│   └── quality/
+│       └── validate_data.py
+│
+├── .env                            # Variables d'environnement (non publié)
+├── .gitignore                      # Fichiers exclus de Git
+├── docker-compose.yml              # Configuration des services Docker
+├── requirements.txt                # Dépendances Python
+└── README.md                       # Documentation principale
 ```
 
-## 7. Installation et configuration
+## 8. Installation et configuration
 
-Les étapes suivantes décrivent l'installation prévue de l'environnement. Les commandes seront ajustées selon la configuration finale du projet.
-
-### Prérequis
+### 8.1. Prérequis
 
 Installer les outils suivants :
 
-- Python 3.10 ou version compatible avec les dépendances retenues.
-- Docker Desktop.
-- Visual Studio Code.
-- Git.
-- Power BI Desktop.
-- PostgreSQL et dbt via l'environnement Docker lorsque leur configuration sera finalisée.
+- Git
+- Docker Desktop avec Docker Compose
+- Power BI Desktop
+- Un éditeur de code, par exemple Visual Studio Code
 
-### Étape 1 : Récupération du projet
+Python, PostgreSQL, Airflow et dbt sont utilisés dans l'environnement du projet. Les services et dépendances nécessaires sont gérés selon la configuration Docker du dépôt.
 
-Cloner le dépôt Git :
+### 8.2. Cloner le dépôt
 
 ```bash
-git clone <URL_DU_DEPOT>
-cd Road_Accidents_BI_Project
+git clone https://github.com/doua98/Road_Accident_BI_Project.git
+cd Road_Accident_BI_Project
 ```
 
-### Étape 2 : Configuration des variables d'environnement
+### 8.3. Configurer les variables d'environnement
 
-Créer un fichier `.env` à la racine du projet et y définir les paramètres nécessaires :
+Créer un fichier `.env` à la racine du projet en utilisant les paramètres correspondant à la configuration Docker.
+
+Exemple indicatif :
 
 ```env
-POSTGRES_USER=postgres
+POSTGRES_USER=your_user
 POSTGRES_PASSWORD=your_password
-POSTGRES_DB=road_accidents
-POSTGRES_PORT=5432
+POSTGRES_DB=your_database
 ```
 
-Les paramètres seront complétés selon les services utilisés.
+Les noms et valeurs doivent correspondre à ceux attendus par le fichier `docker-compose.yml`.
 
-Ne jamais publier le fichier `.env` contenant des informations confidentielles.
+**Important :** ne jamais publier le fichier `.env`, les mots de passe ou les autres informations confidentielles sur GitHub.
 
-### Étape 3 : Préparation des données
+### 8.4. Préparer le dataset
 
-Télécharger le dataset depuis Kaggle et placer le fichier `RTA Dataset.csv` dans le dossier `data/`.
+Télécharger le dataset depuis Kaggle et placer le fichier CSV dans le répertoire de données attendu par le pipeline.
 
-### Étape 4 : Construction et démarrage des services
+Vérifier que le nom du fichier et son emplacement correspondent à la configuration du projet.
 
-Construire les images Docker :
+### 8.5. Construire et démarrer les services
 
-```bash
+Depuis le répertoire principal du projet, exécuter :
+
+```powershell
 docker compose build
 ```
 
 Démarrer les services :
 
-```bash
+```powershell
 docker compose up -d
 ```
 
 Vérifier leur état :
 
-```bash
+```powershell
 docker compose ps
 ```
 
-### Étape 5 : Exécution du pipeline
+### 8.6. Accéder à Apache Airflow
 
-Le pipeline sera exécuté à l'aide d'Apache Airflow.
+Ouvrir l'interface Airflow dans un navigateur :
 
-Les principales étapes sont :
+http://127.0.0.1:8080/home
 
-1. Extraction du fichier CSV.
-2. Chargement des données dans la couche Bronze.
-3. Nettoyage et validation des données.
-4. Transformation des données avec dbt.
-5. Construction des tables analytiques dans la couche Gold.
-6. Vérification des résultats dans PostgreSQL.
+Depuis l'interface, consulter le DAG du projet et suivre l'exécution des différentes tâches.
 
-### Étape 6 : Visualisation avec Power BI
+## 9. Exécution des transformations et validation
 
-Connecter Power BI à PostgreSQL et sélectionner les tables analytiques de la couche Gold pour créer les tableaux de bord.
+Les commandes suivantes sont exécutées depuis le répertoire racine du projet.
 
-## 8. Exemples d'analyses attendues
+### 9.1. Exécuter les modèles dbt
 
-Les tableaux de bord permettront notamment d'étudier :
+```powershell
+docker compose run --rm analytics dbt run --project-dir /app/dbt --profiles-dir /root/.dbt
+```
 
-- Le nombre d'accidents selon le jour et l'heure.
-- La répartition des accidents selon leur gravité.
-- Les zones présentant une fréquence élevée d'accidents.
-- Les conditions météorologiques et routières associées aux accidents.
-- Les causes déclarées des accidents.
-- Le nombre de véhicules et de victimes impliqués.
+Cette commande exécute les modèles dbt et construit les tables analytiques.
 
-## 9. Résultats attendus
+### 9.2. Exécuter les tests dbt
 
-À la fin du projet, la solution devra fournir :
+```powershell
+docker compose run --rm analytics dbt test --project-dir /app/dbt --profiles-dir /root/.dbt
+```
 
-- Un pipeline ETL automatisé.
-- Une base de données organisée selon l'architecture Medallion.
-- Un entrepôt de données décisionnel.
-- Des données nettoyées et validées.
-- Des tableaux de bord Power BI interactifs.
-- Des indicateurs facilitant l'analyse des accidents et l'aide à la prévention.
+Cette commande vérifie les contraintes et les règles de qualité définies dans le projet dbt.
 
-## 10. État d'avancement
+### 9.3. Exécuter Great Expectations
 
-Le projet est actuellement en phase de conception et de mise en place de l'environnement technique. Les fonctionnalités, les commandes d'installation et les procédures d'exécution seront mises à jour au fur et à mesure de leur implémentation et de leur validation.
+```powershell
+docker compose run --rm analytics python /app/src/quality/validate_data.py
+```
+
+Le script effectue cinq contrôles de qualité portant notamment sur :
+
+- Le nombre d'enregistrements.
+- L'absence de valeurs nulles dans l'identifiant des accidents.
+- L'unicité de l'identifiant.
+- La présence de la gravité.
+- La validité des catégories de gravité.
+
+### 9.4. Vérifier les données dans PostgreSQL
+
+Les tables de la couche Gold peuvent être consultées dans PostgreSQL afin de vérifier leur structure, leur contenu et leurs relations.
+
+## 10. Tableaux de bord Power BI
+
+Le projet comprend un rapport Power BI organisé en quatre pages analytiques.
+
+### 10.1. Overview
+
+Présentation générale des indicateurs :
+
+- Nombre total d'accidents.
+- Nombre de victimes.
+- Répartition selon la gravité.
+- Indicateurs globaux de synthèse.
+
+### 10.2. Accident Patterns
+
+Analyse des tendances observées :
+
+- Répartition des accidents par jour.
+- Répartition par heure.
+- Analyse des périodes présentant une fréquence élevée d'accidents.
+
+### 10.3. Environment & Road
+
+Étude des conditions associées aux accidents :
+
+- Conditions météorologiques.
+- État de la chaussée.
+- Conditions de luminosité.
+- Caractéristiques de l'environnement routier.
+
+### 10.4. Vehicles & Junctions
+
+Analyse des caractéristiques des accidents selon :
+
+- Les catégories de véhicules.
+- Les types d'intersections.
+- Les caractéristiques routières disponibles.
+
+Les tableaux de bord permettent de filtrer et de comparer les indicateurs afin de faciliter l'exploration des données.
+
+## 11. Résultats et validation
+
+Les principaux résultats obtenus lors de la validation du projet sont les suivants :
+
+| Élément vérifié | Résultat |
+|---|---:|
+| Enregistrements dans la table de faits | 12 316 |
+| Identifiants d'accidents distincts | 12 316 |
+| Relations manquantes dans la table de faits | 0 |
+| Modèles dbt exécutés avec succès | 6 |
+| Tests dbt réussis | 20 |
+| Contrôles Great Expectations réussis | 5/5 |
+
+Les résultats confirment le bon fonctionnement des transformations et des contrôles exécutés sur les données du projet.
+
+Les zones inconnues ou mal renseignées sont conservées dans les limites de la qualité du dataset et doivent être prises en compte lors de l'interprétation des analyses.
+
+## 12. Captures d'écran et preuves de fonctionnement
+
+Les preuves de réalisation sont disponibles dans le répertoire :
+
+```text
+assets/screenshots/
+```
+
+Il contient :
+
+- Les captures des tableaux de bord Power BI.
+- Les captures de l'exécution du DAG Airflow.
+- Les structures et résultats des tables PostgreSQL.
+- Les résultats des commandes dbt.
+- Les résultats des contrôles Great Expectations.
+
+## 13. Limites et perspectives d'amélioration
+
+Certaines limites du dataset influencent les analyses possibles :
+
+- Absence de coordonnées GPS précises.
+- Absence de date complète fiable pour chaque accident.
+- Présence de valeurs inconnues ou mal renseignées.
+- Absence de données d'exposition au trafic permettant de calculer un risque réel par zone.
+
+Les améliorations possibles comprennent :
+
+- Intégrer des données géographiques fiables pour une cartographie plus précise.
+- Ajouter des données de trafic afin de comparer les taux d'accidents.
+- Enrichir le dataset avec des sources externes.
+- Améliorer les analyses temporelles avec des dates complètes.
+- Ajouter de nouveaux indicateurs et fonctionnalités décisionnelles.
+
+## 14. Conclusion
+
+Ce projet a permis de mettre en place une solution de Business Intelligence dédiée à l'analyse des accidents de la route.
+
+L'utilisation de Python, PostgreSQL, Apache Airflow, dbt, Great Expectations, Docker et Power BI permet de couvrir les principales étapes d'un processus décisionnel : collecte, préparation, transformation, validation, stockage et visualisation des données.
+
+La solution fournit une base analytique structurée et des tableaux de bord interactifs permettant d'explorer les caractéristiques et la gravité des accidents, ainsi que les zones déclarées dans le dataset.
+
+Elle constitue ainsi un outil d'aide à l'analyse et à la réflexion sur la prévention routière.
