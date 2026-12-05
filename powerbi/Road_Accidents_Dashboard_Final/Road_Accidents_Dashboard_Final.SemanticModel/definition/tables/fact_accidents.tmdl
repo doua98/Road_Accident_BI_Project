@@ -1,0 +1,235 @@
+/// Fact table: one row per accident record (gold.fact_accidents). All KPI measures live here.
+table fact_accidents
+	lineageTag: 142337a9-5a1e-5714-85bf-48d71785c578
+
+	/// Number of accident records in the current filter context.
+	measure 'Total Accidents' = COUNTROWS(fact_accidents)
+		formatString: #,0
+		displayFolder: 1 - KPIs
+		lineageTag: dbc5aae3-06ec-5c3b-b27c-7d3cd9563cc7
+
+	/// Sum of casualties across the selected accidents.
+	measure 'Total Casualties' = SUM(fact_accidents[number_of_casualties])
+		formatString: #,0
+		displayFolder: 1 - KPIs
+		lineageTag: 4bef8912-f89e-5766-bcad-f475f869edd7
+
+	/// Accidents with severity = Fatal injury. KEEPFILTERS makes it respect the severity slicer.
+	measure 'Fatal Accidents' = COALESCE(CALCULATE([Total Accidents], KEEPFILTERS(fact_accidents[accident_severity] = "Fatal injury")), 0)
+		formatString: #,0
+		displayFolder: 1 - KPIs
+		lineageTag: c062a3b5-1fbf-5f73-ac9a-450fed9702cb
+
+	/// Accidents with severity = Serious Injury.
+	measure 'Serious Injury Accidents' = COALESCE(CALCULATE([Total Accidents], KEEPFILTERS(fact_accidents[accident_severity] = "Serious Injury")), 0)
+		formatString: #,0
+		displayFolder: 1 - KPIs
+		lineageTag: f30b9b8f-1210-5b2e-b9f6-545653ccea54
+
+	/// Accidents with severity = Slight Injury.
+	measure 'Slight Injury Accidents' = COALESCE(CALCULATE([Total Accidents], KEEPFILTERS(fact_accidents[accident_severity] = "Slight Injury")), 0)
+		formatString: #,0
+		displayFolder: 1 - KPIs
+		lineageTag: eb26aef3-fd06-5e57-893f-bd61d93792c0
+
+	/// Fatal accidents as a share of selected accidents.
+	measure 'Fatal %' = DIVIDE([Fatal Accidents], [Total Accidents])
+		formatString: 0.0%
+		displayFolder: 2 - Rates
+		lineageTag: 9a4790c1-5c6d-5a37-8fec-cdf2d183d9b9
+
+	/// Serious-injury accidents as a share of selected accidents.
+	measure 'Serious Injury %' = DIVIDE([Serious Injury Accidents], [Total Accidents])
+		formatString: 0.0%
+		displayFolder: 2 - Rates
+		lineageTag: 26778a61-d542-54ec-a1c9-7f7f063af1ee
+
+	/// Slight-injury accidents as a share of selected accidents.
+	measure 'Slight Injury %' = DIVIDE([Slight Injury Accidents], [Total Accidents])
+		formatString: 0.0%
+		displayFolder: 2 - Rates
+		lineageTag: 87172265-fa5b-598b-9c6c-434b9491d8b2
+
+	/// Fatal + serious accidents as a share of selected accidents.
+	measure 'Severe Accident Rate' = DIVIDE([Fatal Accidents] + [Serious Injury Accidents], [Total Accidents])
+		formatString: 0.0%
+		displayFolder: 2 - Rates
+		lineageTag: bde77380-8055-582d-9d51-1bf6a207670f
+
+	/// Average number of casualties per accident.
+	measure 'Avg Casualties per Accident' = DIVIDE([Total Casualties], [Total Accidents])
+		formatString: 0.00
+		displayFolder: 2 - Rates
+		lineageTag: d706b64d-a46c-5e6f-8f8c-fb5d8ea66403
+
+	/// Total accidents ignoring every slicer and filter.
+	measure 'All Accidents Unfiltered' = CALCULATE([Total Accidents], REMOVEFILTERS())
+		formatString: #,0
+		isHidden
+		displayFolder: 5 - Helpers
+		lineageTag: 6ac1e85a-2620-5baa-a206-6a2560ac3e6b
+
+	/// Share of the accidents currently selected by the slicers (used in tooltips).
+	measure 'Share of Selected Accidents' = DIVIDE([Total Accidents], CALCULATE([Total Accidents], ALLSELECTED()))
+		formatString: 0.0%
+		displayFolder: 2 - Rates
+		lineageTag: 23506bbb-a1b6-595f-bd96-7fcfa4abc250
+
+	/// Accidents whose location is Unknown, Not recorded or a malformed source value.
+	measure 'Unknown or Unclassified Location Accidents' = COALESCE(CALCULATE([Total Accidents], dim_location[accident_area] IN {"Unknown", "Unknown / Not recorded", "Unclassified / malformed source value"}), 0)
+		formatString: #,0
+		displayFolder: 3 - Data quality
+		lineageTag: 109447f8-6b62-549c-8c1e-7b9b0de701fd
+
+	/// Share of selected accidents with no usable location category.
+	measure 'Unknown or Unclassified Location %' = DIVIDE([Unknown or Unclassified Location Accidents], [Total Accidents])
+		formatString: 0.0%
+		displayFolder: 3 - Data quality
+		lineageTag: 5a7e89c4-bfbb-5191-8543-98e051978404
+
+	/// Text shown next to the slicers so viewers see how many records the filters keep.
+	measure 'Selection Summary' = "Showing " & FORMAT(COALESCE([Total Accidents], 0), "#,0") & " of " & FORMAT([All Accidents Unfiltered], "#,0") & " accidents"
+		displayFolder: 4 - Labels
+		lineageTag: d3bb305d-83ab-50fa-a663-6b682db03bc4
+
+	/// Dynamic KPI subtitle.
+	measure 'Total Accidents Subtitle' = FORMAT(DIVIDE(COALESCE([Total Accidents], 0), [All Accidents Unfiltered]), "0.0%") & " of all recorded accidents"
+		displayFolder: 4 - Labels
+		lineageTag: 408b5870-a5aa-58f1-bfde-caa7051691b9
+
+	/// Dynamic KPI subtitle.
+	measure 'Total Casualties Subtitle' = FORMAT(COALESCE([Avg Casualties per Accident], 0), "0.00") & " casualties per accident"
+		displayFolder: 4 - Labels
+		lineageTag: 3db7e23a-05fd-5818-8915-fd17f2afdaaf
+
+	/// Dynamic KPI subtitle.
+	measure 'Fatal Subtitle' = FORMAT(COALESCE([Fatal %], 0), "0.0%") & " of selected accidents"
+		displayFolder: 4 - Labels
+		lineageTag: 23fd7a15-94d3-5cfd-801a-1b5e59f8fd53
+
+	/// Dynamic KPI subtitle.
+	measure 'Serious Injury Subtitle' = FORMAT(COALESCE([Serious Injury %], 0), "0.0%") & " of selected accidents"
+		displayFolder: 4 - Labels
+		lineageTag: b8aab8a3-9ce0-5452-aef6-02f75efb42b7
+
+	/// Dynamic KPI subtitle.
+	measure 'Slight Injury Subtitle' = FORMAT(COALESCE([Slight Injury %], 0), "0.0%") & " of selected accidents"
+		displayFolder: 4 - Labels
+		lineageTag: 2ef4dfe9-a8d8-5456-89d5-2273c7675fe2
+
+	column accident_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7caf8b51-4481-5d7f-8fe7-a597b1ea50cf
+		summarizeBy: none
+		sourceColumn: accident_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 85302bd2-8ab3-592d-94f4-86de71fdcab7
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5d788454-c24b-5f33-867e-6ac085b7c584
+		summarizeBy: none
+		sourceColumn: road_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb5b8ad3-6161-5861-a0be-2011262d57f1
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column time_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3c049324-f65f-5a7a-8617-8dad37ed0658
+		summarizeBy: none
+		sourceColumn: time_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_vehicles
+		dataType: int64
+		formatString: 0
+		lineageTag: b8946df0-f524-5ada-861b-03b044bf9adc
+		summarizeBy: sum
+		sourceColumn: number_of_vehicles
+
+		annotation SummarizationSetBy = Automatic
+
+	column number_of_casualties
+		dataType: int64
+		formatString: 0
+		lineageTag: 60904178-c8a3-5f69-b65a-16239df4641a
+		summarizeBy: sum
+		sourceColumn: number_of_casualties
+
+		annotation SummarizationSetBy = Automatic
+
+	column accident_severity
+		dataType: string
+		lineageTag: f6ae5287-e583-52c6-933e-cc40ef1f8f71
+		summarizeBy: none
+		sourceColumn: accident_severity
+		sortByColumn: severity_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column collision_type
+		dataType: string
+		lineageTag: ba551e10-782d-5386-a98b-a20c9fcfa811
+		summarizeBy: none
+		sourceColumn: collision_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column cause_of_accident
+		dataType: string
+		lineageTag: 346b9885-a512-5e89-97aa-a9dfca690d35
+		summarizeBy: none
+		sourceColumn: cause_of_accident
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 27c54133-4b86-52fe-85f4-5e8b4df93f28
+		summarizeBy: none
+		sourceColumn: severity_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_accidents = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(ServerName, DatabaseName),
+				    Gold = Source{[Schema = GoldSchema, Item = "fact_accidents"]}[Data],
+				    WithSeverityOrder = Table.AddColumn(Gold, "severity_order", each if [accident_severity] = "Fatal injury" then 1 else if [accident_severity] = "Serious Injury" then 2 else if [accident_severity] = "Slight Injury" then 3 else 4, Int64.Type),
+				    Labelled = Table.ReplaceValue(WithSeverityOrder, null, "Not recorded", Replacer.ReplaceValue, {"collision_type", "cause_of_accident"}),
+				    Typed = Table.TransformColumnTypes(Labelled, {{"collision_type", type text}, {"cause_of_accident", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

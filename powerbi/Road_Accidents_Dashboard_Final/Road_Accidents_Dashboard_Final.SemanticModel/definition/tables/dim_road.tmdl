@@ -1,0 +1,67 @@
+/// Road characteristics (junction type, surface type, alignment...).
+table dim_road
+	lineageTag: 87230dc5-d13f-50a7-aa4d-f0d7f1de5e66
+
+	column road_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c2282442-7e58-5827-9e77-48f2d8ebf6d0
+		summarizeBy: none
+		sourceColumn: road_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column lanes_or_medians
+		dataType: string
+		lineageTag: 0475d40d-79e8-5131-9a40-cbd715301928
+		summarizeBy: none
+		sourceColumn: lanes_or_medians
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_alignment
+		dataType: string
+		lineageTag: 21a6a361-b93b-5286-b797-da263f751ab2
+		summarizeBy: none
+		sourceColumn: road_alignment
+
+		annotation SummarizationSetBy = Automatic
+
+	column junction_type
+		dataType: string
+		lineageTag: 74327dd0-4de8-5c85-984f-6eb00d02c437
+		summarizeBy: none
+		sourceColumn: junction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_surface_type
+		dataType: string
+		lineageTag: c92a037b-47f1-5291-82df-1e4630b198eb
+		summarizeBy: none
+		sourceColumn: road_surface_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column road_surface_conditions
+		dataType: string
+		lineageTag: 183ae797-1ac7-54e5-85a3-86a2366f7242
+		summarizeBy: none
+		sourceColumn: road_surface_conditions
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_road = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(ServerName, DatabaseName),
+				    Gold = Source{[Schema = GoldSchema, Item = "dim_road"]}[Data],
+				    Labelled = Table.ReplaceValue(Gold, null, "Not recorded", Replacer.ReplaceValue, {"lanes_or_medians", "road_alignment", "junction_type", "road_surface_type", "road_surface_conditions"}),
+				    Typed = Table.TransformColumnTypes(Labelled, {{"lanes_or_medians", type text}, {"road_alignment", type text}, {"junction_type", type text}, {"road_surface_type", type text}, {"road_surface_conditions", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

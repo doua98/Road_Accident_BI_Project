@@ -1,0 +1,16 @@
+relationship abf585c3-3a4b-5221-a38b-5ca25c73e773
+	fromColumn: fact_accidents.location_id
+	toColumn: dim_location.location_id
+
+relationship 2ca3dc65-8e7f-5462-a7a4-8c9650b725a4
+	fromColumn: fact_accidents.road_id
+	toColumn: dim_road.road_id
+
+relationship 1190f3d1-5e90-506c-b6de-057b40f12fe1
+	fromColumn: fact_accidents.vehicle_id
+	toColumn: dim_vehicle.vehicle_id
+
+relationship b77ca964-7b0e-5dd4-8e88-b2cfb3c083ac
+	fromColumn: fact_accidents.time_id
+	toColumn: dim_time_conditions.time_id
+

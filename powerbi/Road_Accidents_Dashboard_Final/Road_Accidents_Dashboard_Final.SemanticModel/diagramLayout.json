@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 635.05512407121944,
+            "y": 182.167902636436
+          },
+          "nodeIndex": "dim_location",
+          "nodeLineageTag": "6e1fb06c-4af2-5d04-a765-2150b1919b47",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 306.52953376743233
+          },
+          "nodeIndex": "dim_road",
+          "nodeLineageTag": "87230dc5-d13f-50a7-aa4d-f0d7f1de5e66",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 266.11152980865245,
+            "y": -50
+          },
+          "nodeIndex": "dim_time_conditions",
+          "nodeLineageTag": "2642f4b6-64b2-5db3-a088-2e06798225dd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 543.2254491878798,
+            "y": 658.39947169939057
+          },
+          "nodeIndex": "dim_vehicle",
+          "nodeLineageTag": "aebbaf4a-5422-5022-9b55-3adc9d796a3d",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 346.1363344306547,
+            "y": 307.26578867079672
+          },
+          "nodeIndex": "fact_accidents",
+          "nodeLineageTag": "142337a9-5a1e-5714-85bf-48d71785c578",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

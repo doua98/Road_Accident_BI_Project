@@ -1,0 +1,33 @@
+/// Accident area category as reported in the dataset. No GPS coordinates exist in the source data.
+table dim_location
+	lineageTag: 6e1fb06c-4af2-5d04-a765-2150b1919b47
+
+	column location_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 368c756d-e650-59af-acd0-effacb1e7365
+		summarizeBy: none
+		sourceColumn: location_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column accident_area
+		dataType: string
+		lineageTag: d3dca19c-f97f-543b-8f97-2f96812c0b80
+		summarizeBy: none
+		sourceColumn: accident_area
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_location = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(ServerName, DatabaseName),
+				    Gold = Source{[Schema = GoldSchema, Item = "dim_location"]}[Data]
+				in
+				    Gold
+
+	annotation PBI_ResultType = Table
+

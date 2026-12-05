@@ -1,0 +1,8 @@
+{
+  "version": "4.0",
+  "datasetReference": {
+    "byPath": {
+      "path": "../Road_Accidents_Dashboard_Final.SemanticModel"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+/// PostgreSQL host:port (same as the original PBIX). Change here if the server moves.
+expression ServerName = "localhost:5434" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e38c34e7-b815-5097-b8a2-fbef9e064910
+
+	annotation PBI_ResultType = Text
+
+/// PostgreSQL database name.
+expression DatabaseName = "road_accidents_dw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b3504fec-a18f-5555-8920-ed34064b27ee
+
+	annotation PBI_ResultType = Text
+
+/// Gold schema read by the report. 'gold' = Airflow/SQL build; 'dbt_gold_gold' = dbt build.
+expression GoldSchema = "gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 905ef866-23b2-5a2b-ab4c-60757f473fd5
+
+	annotation PBI_ResultType = Text
+

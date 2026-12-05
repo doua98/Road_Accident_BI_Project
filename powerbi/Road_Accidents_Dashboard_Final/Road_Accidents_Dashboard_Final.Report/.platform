@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Road_Accidents_Dashboard_Final"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "fa48b62a-fb05-5466-8ba4-baeea1fe2d3c"
+  }
+}

@@ -1,0 +1,20 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["ServerName","DatabaseName","GoldSchema","fact_accidents","dim_location","dim_time_conditions","dim_vehicle","dim_road"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table fact_accidents
+ref table dim_location
+ref table dim_time_conditions
+ref table dim_vehicle
+ref table dim_road
+
+ref cultureInfo en-US
+

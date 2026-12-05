@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Road_Accidents_Dashboard_Final"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "28b85db9-e1d5-594e-8c0e-5e52bf3930dc"
+  }
+}

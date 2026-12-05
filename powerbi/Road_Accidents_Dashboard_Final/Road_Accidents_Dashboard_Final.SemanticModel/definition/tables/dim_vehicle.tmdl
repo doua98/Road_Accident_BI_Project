@@ -1,0 +1,59 @@
+/// Vehicle characteristics (type, movement, driver relation, experience).
+table dim_vehicle
+	lineageTag: aebbaf4a-5422-5022-9b55-3adc9d796a3d
+
+	column vehicle_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd6a9426-c141-56bd-874f-20f68a99d6c3
+		summarizeBy: none
+		sourceColumn: vehicle_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_type
+		dataType: string
+		lineageTag: 2bad07cd-492a-5758-a92f-78ad66cad31a
+		summarizeBy: none
+		sourceColumn: vehicle_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_movement
+		dataType: string
+		lineageTag: 80ddd176-c3d3-5ba3-9990-867170f7f3a5
+		summarizeBy: none
+		sourceColumn: vehicle_movement
+
+		annotation SummarizationSetBy = Automatic
+
+	column vehicle_driver_relation
+		dataType: string
+		lineageTag: 4859113b-68cb-57ad-afe3-8271eea817a0
+		summarizeBy: none
+		sourceColumn: vehicle_driver_relation
+
+		annotation SummarizationSetBy = Automatic
+
+	column driving_experience
+		dataType: string
+		lineageTag: ac34d053-538d-5637-ba0a-edb758acb38b
+		summarizeBy: none
+		sourceColumn: driving_experience
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_vehicle = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(ServerName, DatabaseName),
+				    Gold = Source{[Schema = GoldSchema, Item = "dim_vehicle"]}[Data],
+				    Labelled = Table.ReplaceValue(Gold, null, "Not recorded", Replacer.ReplaceValue, {"vehicle_type", "vehicle_movement", "vehicle_driver_relation", "driving_experience"}),
+				    Typed = Table.TransformColumnTypes(Labelled, {{"vehicle_type", type text}, {"vehicle_movement", type text}, {"vehicle_driver_relation", type text}, {"driving_experience", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
