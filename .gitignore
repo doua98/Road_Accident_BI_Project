@@ -1,0 +1,34 @@
+
+# Environment variables and passwords
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Airflow
+airflow/logs/
+airflow/plugins/
+
+# dbt
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+
+# Data files
+data/**/*.csv
+data/**/*.parquet
+
+# IDE
+.vscode/
+.idea/
+
+# System files
+.DS_Store
+Thumbs.db
+
+dbt/config/.user.yml

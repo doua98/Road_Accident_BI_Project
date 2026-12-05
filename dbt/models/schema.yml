@@ -1,0 +1,80 @@
+version: 2
+
+models:
+
+  - name: stg_accidents_clean
+    description: "Cleaned staging data for road traffic accidents."
+    columns:
+      - name: accident_id
+        description: "Unique identifier for each accident."
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_location
+    description: "Dimension containing accident locations."
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_road
+    description: "Dimension containing road characteristics."
+    columns:
+      - name: road_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_vehicle
+    description: "Dimension containing vehicle characteristics."
+    columns:
+      - name: vehicle_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_time_conditions
+    description: "Dimension containing time and environmental conditions."
+    columns:
+      - name: time_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: fact_accidents
+    description: "Central fact table containing road accident records."
+    columns:
+      - name: accident_id
+        data_tests:
+          - unique
+          - not_null
+
+      - name: location_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_location')
+              field: location_id
+
+      - name: road_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_road')
+              field: road_id
+
+      - name: vehicle_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_vehicle')
+              field: vehicle_id
+
+      - name: time_id
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_time_conditions')
+              field: time_id
